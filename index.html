@@ -3432,6 +3432,7 @@
     const cardYear = document.getElementById('card-year');
     const cardCaption = document.getElementById('card-caption');
     const cardSpecs = document.getElementById('card-specs');
+    const cardAuthor = document.getElementById('card-author');
     const cardImg = document.getElementById('card-img');
 
     let hotspotNodes = [];
@@ -4058,12 +4059,30 @@
     let cardHovered = false;
     let hoveredNode = null;      // the marker (star or label) under the mouse
 
+    /* Card author line: "cyberspezie" plus the collaborators from credits (artist, 2026-12-04):
+       surname for "Name Surname", the whole nickname (one word) in lowercase, e.g.
+       "cyberspezie, Simonetti, Ferraiuolo". Names come from the link map of each credit,
+       or from its names text split on "and" / commas. */
+    function cardAuthors(proj) {
+      const people = [];
+      (proj.credits || []).forEach(([, names, links]) => {
+        const list = links ? Object.keys(links) : String(names || '').split(/\s*(?:,|\band\b|&)\s*/);
+        list.forEach(n => {
+          const words = n.trim().split(/\s+/).filter(Boolean);
+          const who = words.length > 1 ? words[words.length - 1] : (words[0] || '').toLowerCase();   // nickname in lowercase (artist)
+          if (who && !people.includes(who)) people.push(who);
+        });
+      });
+      return ['cyberspezie', ...people].join(', ');
+    }
+
     function showProjectCard(proj, e) {
       state.activeProject = proj;
       cardTitle.textContent = proj.title;
       cardYear.textContent = proj.year;
       cardCaption.textContent = proj.medium;
       if (cardSpecs) cardSpecs.textContent = proj.specs || '';
+      cardAuthor.textContent = cardAuthors(proj);
       cardImg.parentElement.classList.toggle('hidden', !proj.image);
       prepareArtwork(cardImg, proj.image);
 
